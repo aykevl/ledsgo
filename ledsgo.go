@@ -47,11 +47,11 @@ func (c Color) Spectrum() color.RGBA {
 	return color.RGBA{uint8(r), uint8(g), uint8(b), 0xff}
 }
 
-// Rainbow color conversion. This function was copied from the FastLED library,
+// Rainbow color conversion. This function was adapted from the FastLED library,
 // for details see
 // https://github.com/FastLED/FastLED/wiki/FastLED-HSV-Colors#color-map-rainbow-vs-spectrum.
 // The main difference is that yellow is somewhat brighter, which may look
-// better in LEDs.
+// better in LEDs. As in Spectrum, V scales the RGB values linearly.
 func (c Color) Rainbow() color.RGBA {
 	// Yellow has a higher inherent brightness than any other color; 'pure'
 	// yellow is perceived to be 93% as bright as white.  In order to make
@@ -193,13 +193,11 @@ func (c Color) Rainbow() color.RGBA {
 
 	// Now scale everything down if we're at value < 255.
 	if val != 255 {
-		val = scale8_video(val, val)
 		if val == 0 {
 			r = 0
 			g = 0
 			b = 0
 		} else {
-			// nscale8x3_video( r, g, b, val);
 			if r != 0 {
 				r = scale8(r, val)
 			}
@@ -215,23 +213,9 @@ func (c Color) Rainbow() color.RGBA {
 	return color.RGBA{r, g, b, 0xff}
 }
 
-// Scale one byte by a second one, which is treated as the numerator of a
-// fraction whose denominator is 256.
-// In other words, it computes i * (scale / 256)
+// Scale one byte by (scale + 1) / 256, so a scale of 255 preserves the input.
 func scale8(i, scale uint8) uint8 {
 	return uint8((uint16(i) * (1 + uint16(scale))) >> 8)
-}
-
-// The "video" version of scale8 guarantees that the output will only be zero if
-// one or both of the inputs are zero. If both inputs are non-zero, the output
-// is guaranteed to be non-zero. This makes for better 'video'/LED dimming, at
-// the cost of several additional cycles.
-func scale8_video(i, scale uint8) uint8 {
-	result := ((int(i) * int(scale)) >> 8)
-	if i != 0 && scale != 0 {
-		result += 1
-	}
-	return uint8(result)
 }
 
 // Blend the top value into the bottom value, with the given alpha value.
