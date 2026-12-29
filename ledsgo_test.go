@@ -1,10 +1,32 @@
 package ledsgo
 
 import (
+	"image/color"
 	"math"
 	"math/rand"
 	"testing"
 )
+
+func TestRainbowValue(t *testing.T) {
+	for _, tc := range []struct {
+		hsv  Color
+		want color.RGBA
+	}{
+		{Color{0, 255, 0}, color.RGBA{0, 0, 0, 255}},
+		{Color{0, 255, 1}, color.RGBA{1, 0, 0, 255}},
+		{Color{0, 255, 20}, color.RGBA{20, 0, 0, 255}},
+		{Color{0x6000, 255, 80}, color.RGBA{0, 80, 0, 255}},
+		{Color{0xa000, 255, 254}, color.RGBA{0, 0, 254, 255}},
+		{Color{0x4000, 255, 255}, color.RGBA{171, 170, 0, 255}},
+		{Color{0x4000, 255, 80}, color.RGBA{54, 53, 0, 255}},
+		{Color{0, 128, 80}, color.RGBA{60, 19, 19, 255}},
+		{Color{0, 0, 80}, color.RGBA{80, 80, 80, 255}},
+	} {
+		if got := tc.hsv.Rainbow(); got != tc.want {
+			t.Errorf("%+v.Rainbow() = %v, want %v", tc.hsv, got, tc.want)
+		}
+	}
+}
 
 func TestSqrt(t *testing.T) {
 	// Test all positive 32-bit integers with the following loop:
